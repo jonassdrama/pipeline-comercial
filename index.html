@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pipeline Comercial — Thinking Heads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;font-family:'Titillium Web',sans-serif;background:#050415;color:#fff;overflow:hidden}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+::-webkit-scrollbar-thumb{background:rgba(83,74,183,.4);border-radius:3px}
+
+/* ═══ GATE ═══ */
+#gate{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+  background:#050415;background-image:radial-gradient(ellipse at 50% 40%,rgba(83,74,183,.3) 0%,transparent 65%)}
+.gate-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.gate-icon{width:52px;height:52px;border:1px solid rgba(175,169,236,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:28px;background:rgba(83,74,183,.12)}
+.gate-icon svg{stroke:#AFA9EC;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.gate-sup{font-size:9px;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:rgba(175,169,236,.35);margin-bottom:10px}
+.gate-title{font-size:38px;font-weight:700;color:#fff;line-height:1;margin-bottom:6px;letter-spacing:-.02em}
+.gate-sub{font-size:12px;font-weight:300;color:rgba(175,169,236,.45);margin-bottom:36px}
+.gate-form{display:flex;flex-direction:column;gap:10px;width:240px}
+.gate-input{width:100%;padding:10px 14px;background:rgba(30,26,78,.6);border:1px solid rgba(175,169,236,.18);
+  color:#fff;font-family:'Titillium Web',sans-serif;font-size:13px;letter-spacing:.04em;outline:none;text-align:center;
+  border-radius:3px;transition:border-color .2s}
+.gate-input:focus{border-color:rgba(175,169,236,.45)}
+.gate-input::placeholder{color:rgba(175,169,236,.28)}
+.gate-btn{padding:10px;background:#534AB7;border:none;border-radius:3px;color:#fff;
+  font-family:'Titillium Web',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  cursor:pointer;transition:background .2s}
+.gate-btn:hover{background:#6158CB}
+.gate-err{font-size:11px;color:#F87171;height:16px}
+
+/* ═══ APP LAYOUT ═══ */
+#app{display:none;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ═══ HEADER ═══ */
+.app-hdr{flex-shrink:0;height:52px;background:rgba(5,4,21,.95);border-bottom:1px solid rgba(175,169,236,.08);
+  display:flex;align-items:center;padding:0 24px;gap:20px;backdrop-filter:blur(12px);position:relative;z-index:50}
+.hdr-logo{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+.hdr-logo span{color:#AFA9EC}
+.hdr-sep{width:1px;height:18px;background:rgba(175,169,236,.1)}
+.hdr-pipeline{font-size:11px;font-weight:300;color:rgba(175,169,236,.4);letter-spacing:.06em}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hdr-btn{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:3px;border:1px solid rgba(175,169,236,.18);
+  background:rgba(83,74,183,.12);color:rgba(255,255,255,.7);font-family:'Titillium Web',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.hdr-btn:hover{background:rgba(83,74,183,.3);border-color:rgba(175,169,236,.35);color:#fff}
+.hdr-btn.primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.hdr-btn.primary:hover{background:#6158CB}
+.hdr-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.alert-badge{width:18px;height:18px;border-radius:50%;background:#EF4444;font-size:9px;font-weight:700;
+  color:#fff;display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* ═══ MAIN CONTENT ═══ */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* ═══ KANBAN ═══ */
+.kanban-wrap{flex:1;overflow-x:auto;overflow-y:hidden;padding:20px 24px;display:flex;gap:14px;align-items:flex-start}
+.kanban-col{flex-shrink:0;width:240px;display:flex;flex-direction:column;gap:0;max-height:100%}
+.kanban-col-hdr{padding:10px 14px 10px;display:flex;align-items:center;gap:8px;border-radius:8px 8px 0 0;margin-bottom:0}
+.kanban-col-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.kanban-col-name{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;flex:1}
+.kanban-col-count{font-size:10px;font-weight:400;opacity:.5;min-width:18px;text-align:right}
+.kanban-cards{flex:1;overflow-y:auto;padding:8px 2px 12px;display:flex;flex-direction:column;gap:8px;
+  min-height:60px;border-radius:0 0 8px 8px;background:rgba(255,255,255,.015);
+  border:1px solid rgba(175,169,236,.06);border-top:none;padding:8px 8px 8px}
+.kanban-empty{padding:24px 12px;text-align:center;font-size:10px;color:rgba(175,169,236,.2);
+  letter-spacing:.1em;text-transform:uppercase}
+.kanban-add{margin-top:8px;padding:8px;border:1px dashed rgba(175,169,236,.12);border-radius:6px;
+  font-size:10px;color:rgba(175,169,236,.25);text-align:center;cursor:pointer;transition:all .2s;
+  letter-spacing:.08em}
+.kanban-add:hover{border-color:rgba(175,169,236,.3);color:rgba(175,169,236,.55)}
+
+/* ═══ LEAD CARD ═══ */
+.lead-card{background:rgba(83,74,183,.07);border:1px solid rgba(175,169,236,.1);border-radius:8px;
+  padding:14px;cursor:pointer;transition:all .22s;position:relative}
+.lead-card:hover{background:rgba(83,74,183,.13);border-color:rgba(175,169,236,.22);transform:translateY(-1px)}
+.lead-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lead-card-company{font-size:13px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-.01em}
+.lead-score{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;border:1px solid}
+.lead-contact{font-size:11px;font-weight:300;color:rgba(175,169,236,.55);margin-bottom:6px}
+.lead-service{font-size:10px;font-weight:400;color:rgba(255,255,255,.32);line-height:1.4;margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lead-footer{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.lead-value{font-size:11px;font-weight:600;color:#AFA9EC}
+.lead-action-date{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:100px;border:1px solid}
+.lead-action-date svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.lead-action-date.overdue{color:#EF4444;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)}
+.lead-action-date.today{color:#F59E0B;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.08)}
+.lead-action-date.upcoming{color:rgba(175,169,236,.55);border-color:rgba(175,169,236,.12)}
+
+/* ═══ ALERTS PANEL ═══ */
+.alerts-panel{width:280px;flex-shrink:0;border-left:1px solid rgba(175,169,236,.08);background:rgba(5,4,21,.6);
+  display:flex;flex-direction:column;overflow:hidden;transition:width .3s ease}
+.alerts-panel.hidden{width:0;overflow:hidden;border-left:none}
+.alerts-hdr{padding:16px 18px;border-bottom:1px solid rgba(175,169,236,.07);display:flex;align-items:center;gap:8px}
+.alerts-title{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(175,169,236,.55);flex:1}
+.alerts-close{width:24px;height:24px;border-radius:50%;border:none;background:none;color:rgba(175,169,236,.4);
+  cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:color .2s}
+.alerts-close:hover{color:#fff}
+.alerts-list{flex:1;overflow-y:auto;padding:12px}
+.alert-item{padding:12px;border-radius:6px;border:1px solid;margin-bottom:8px;cursor:pointer;transition:opacity .2s}
+.alert-item.overdue{border-color:rgba(239,68,68,.25);background:rgba(239,68,68,.06)}
+.alert-item.today{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.06)}
+.alert-item.upcoming{border-color:rgba(175,169,236,.12);background:rgba(83,74,183,.05)}
+.alert-item.done{opacity:.4}
+.alert-company{font-size:11px;font-weight:700;color:#fff;margin-bottom:2px}
+.alert-action{font-size:11px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.35}
+.alert-date{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.alert-date.overdue{color:#EF4444}
+.alert-date.today{color:#F59E0B}
+.alert-date.upcoming{color:rgba(175,169,236,.4)}
+.alerts-empty{padding:32px 18px;text-align:center;font-size:11px;color:rgba(175,169,236,.25);line-height:1.7}
+
+/* ═══ MODAL BASE ═══ */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(5,4,21,.82);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#0a0920;border:1px solid rgba(175,169,236,.12);border-radius:12px;
+  width:100%;position:relative;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.modal-hdr{padding:22px 24px 16px;border-bottom:1px solid rgba(175,169,236,.07);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em;flex:1}
+.modal-sub{font-size:11px;font-weight:300;color:rgba(175,169,236,.4)}
+.modal-close{width:28px;height:28px;border-radius:50%;border:1px solid rgba(175,169,236,.15);
+  background:none;color:rgba(175,169,236,.5);cursor:pointer;font-size:16px;display:flex;align-items:center;
+  justify-content:center;transition:all .2s;flex-shrink:0}
+.modal-close:hover{border-color:rgba(175,169,236,.4);color:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid rgba(175,169,236,.07);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+
+/* ═══ MEETING MODAL ═══ */
+#modal-meeting .modal{max-width:780px}
+.meeting-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:9px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:rgba(175,169,236,.4)}
+.form-input,.form-select,.form-textarea{background:rgba(30,26,78,.4);border:1px solid rgba(175,169,236,.14);
+  color:#fff;font-family:'Titillium Web',sans-serif;font-size:13px;font-weight:300;
+  border-radius:4px;outline:none;transition:border-color .2s;width:100%}
+.form-input{padding:9px 12px}
+.form-select{padding:9px 12px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.form-select option{background:#1a1650}
+.form-textarea{padding:12px;line-height:1.65;resize:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:rgba(175,169,236,.4)}
+.form-input::placeholder,.form-textarea::placeholder{color:rgba(175,169,236,.22)}
+
+/* AI ANALYSIS RESULT */
+.ai-result{margin-top:16px;border-radius:8px;border:1px solid rgba(83,74,183,.3);background:rgba(83,74,183,.07);overflow:hidden;display:none}
+.ai-result.show{display:block}
+.ai-result-hdr{padding:12px 16px;background:rgba(83,74,183,.12);border-bottom:1px solid rgba(83,74,183,.2);
+  display:flex;align-items:center;gap:8px}
+.ai-result-title{font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#AFA9EC}
+.ai-spinner{width:12px;height:12px;border:2px solid rgba(175,169,236,.2);border-top-color:#AFA9EC;
+  border-radius:50%;animation:spin .7s linear infinite;display:none}
+.ai-spinner.show{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-result-body{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ai-field{display:flex;flex-direction:column;gap:3px}
+.ai-field.full{grid-column:1/-1}
+.ai-field-label{font-size:8px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(175,169,236,.35)}
+.ai-field-val{font-size:12px;font-weight:400;color:rgba(255,255,255,.8);line-height:1.5}
+.ai-score-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:50%;font-size:11px;font-weight:700;border:1.5px solid}
+
+/* ═══ LEAD DETAIL MODAL ═══ */
+#modal-lead .modal{max-width:860px}
+.lead-detail-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.detail-section{margin-bottom:22px}
+.detail-section-title{font-size:8px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(175,169,236,.3);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(175,169,236,.07)}
+.detail-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-field{display:flex;flex-direction:column;gap:3px}
+.detail-field.full{grid-column:1/-1}
+.detail-field-label{font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(175,169,236,.3)}
+.detail-field-val{font-size:12px;font-weight:400;color:rgba(255,255,255,.75);line-height:1.5}
+.detail-field-edit{background:rgba(30,26,78,.4);border:1px solid rgba(175,169,236,.12);color:#fff;
+  font-family:'Titillium Web',sans-serif;font-size:12px;font-weight:300;border-radius:3px;
+  padding:6px 10px;width:100%;outline:none;transition:border-color .2s}
+.detail-field-edit:focus{border-color:rgba(175,169,236,.35)}
+.stage-select{background:rgba(30,26,78,.4);border:1px solid rgba(175,169,236,.12);color:#fff;
+  font-family:'Titillium Web',sans-serif;font-size:12px;border-radius:3px;padding:6px 10px;width:100%;
+  outline:none;cursor:pointer}
+
+/* ALERTS IN DETAIL */
+.alert-add-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:12px;align-items:end}
+.alert-add-date{background:rgba(30,26,78,.4);border:1px solid rgba(175,169,236,.12);color:#fff;
+  font-family:'Titillium Web',sans-serif;font-size:12px;border-radius:3px;padding:7px 10px;
+  outline:none;width:100%;transition:border-color .2s;color-scheme:dark}
+.alert-add-date:focus{border-color:rgba(175,169,236,.35)}
+.btn-sm{padding:7px 12px;border-radius:3px;font-family:'Titillium Web',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border:1px solid;
+  transition:all .2s}
+.btn-sm.primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.btn-sm.primary:hover{background:#6158CB}
+.btn-sm.ghost{background:none;border-color:rgba(175,169,236,.18);color:rgba(175,169,236,.6)}
+.btn-sm.ghost:hover{border-color:rgba(175,169,236,.4);color:#fff}
+.btn-sm.danger{background:none;border-color:rgba(239,68,68,.25);color:rgba(239,68,68,.6)}
+.btn-sm.danger:hover{background:rgba(239,68,68,.1);color:#EF4444}
+.alert-list-item{padding:10px 12px;border-radius:5px;border:1px solid rgba(175,169,236,.1);
+  margin-bottom:6px;display:flex;align-items:flex-start;gap:10px;background:rgba(83,74,183,.04)}
+.alert-list-item.done-item{opacity:.45}
+.alert-check{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(175,169,236,.3);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .2s;margin-top:1px}
+.alert-check:hover{border-color:#AFA9EC}
+.alert-check.checked{background:#534AB7;border-color:#534AB7}
+.alert-check.checked::after{content:'';width:6px;height:4px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;
+  transform:rotate(-45deg) translate(0,-1px);display:block}
+.alert-list-action{flex:1;font-size:11px;font-weight:300;color:rgba(255,255,255,.7);line-height:1.4}
+.alert-list-date{font-size:9px;font-weight:700;letter-spacing:.06em;margin-top:3px}
+.alert-list-del{background:none;border:none;color:rgba(239,68,68,.3);cursor:pointer;
+  font-size:14px;padding:0 2px;transition:color .2s}
+.alert-list-del:hover{color:#EF4444}
+
+/* NOTES / HISTORY */
+.notes-area{background:rgba(30,26,78,.25);border:1px solid rgba(175,169,236,.08);border-radius:6px;
+  padding:14px;font-size:12px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.7;
+  min-height:100px;white-space:pre-wrap}
+
+/* SETTINGS MODAL */
+#modal-settings .modal{max-width:480px}
+
+/* ═══ CATEGORÍAS ═══ */
+.cat-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:7.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}
+.cat-abrepuertas{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.32);color:#A78BFA}
+.cat-partner{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:#60A5FA}
+.cat-prospecto{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#FCD34D}
+.cat-contactado{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6EE7B7}
+
+/* ═══ FILTER BAR ═══ */
+.filter-bar{flex-shrink:0;height:36px;padding:0 24px;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid rgba(175,169,236,.06);background:rgba(5,4,21,.5)}
+.filter-btn{padding:3px 12px;border-radius:100px;border:1px solid rgba(175,169,236,.1);background:none;
+  color:rgba(175,169,236,.35);font-family:'Titillium Web',sans-serif;font-size:8.5px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .18s}
+.filter-btn:hover{border-color:rgba(175,169,236,.28);color:rgba(175,169,236,.65)}
+.filter-btn.active{background:rgba(83,74,183,.18);border-color:rgba(175,169,236,.28);color:#AFA9EC}
+.filter-btn[data-cat="Abrepuertas"].active{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.38);color:#A78BFA}
+.filter-btn[data-cat="Partner"].active{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.35);color:#60A5FA}
+.filter-btn[data-cat="Prospecto Target"].active{background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.35);color:#FCD34D}
+.filter-btn[data-cat="Contactado"].active{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:#6EE7B7}
+.filter-sep{width:1px;height:16px;background:rgba(175,169,236,.08);margin:0 4px}
+
+/* ═══ PILLS / BADGES ═══ */
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;
+  font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.pill.score-hi{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:#10B981}
+.pill.score-md{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.22);color:#F59E0B}
+.pill.score-lo{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.22);color:#EF4444}
+
+/* ═══ STATS BAR ═══ */
+.stats-bar{flex-shrink:0;height:38px;background:rgba(5,4,21,.8);border-bottom:1px solid rgba(175,169,236,.06);
+  display:flex;align-items:center;padding:0 24px;gap:28px}
+.stat-item{display:flex;align-items:center;gap:8px}
+.stat-label{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(175,169,236,.28)}
+.stat-val{font-size:12px;font-weight:700;color:#AFA9EC}
+
+/* ═══ MISC ═══ */
+.btn-full{width:100%;padding:11px;background:#534AB7;border:none;border-radius:4px;color:#fff;
+  font-family:'Titillium Web',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;cursor:pointer;transition:background .2s}
+.btn-full:hover{background:#6158CB}
+.btn-full:disabled{background:rgba(83,74,183,.3);cursor:not-allowed}
+.btn-ghost{background:none;border:1px solid rgba(175,169,236,.18);border-radius:4px;color:rgba(175,169,236,.6);
+  font-family:'Titillium Web',sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;padding:11px 20px;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:rgba(175,169,236,.4);color:#fff}
+.separator{width:100%;height:1px;background:rgba(175,169,236,.07);margin:16px 0}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;font-size:8px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:rgba(83,74,183,.2);
+  color:#AFA9EC;border:1px solid rgba(175,169,236,.14)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;
+  background:#534AB7;border:1px solid rgba(175,169,236,.3);border-radius:8px;
+  font-size:12px;font-weight:600;color:#fff;opacity:0;transform:translateY(10px);
+  transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;text-align:center;padding:40px;color:rgba(175,169,236,.25)}
+.empty-state svg{width:40px;height:40px;stroke:rgba(175,169,236,.15);fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
+.empty-state p{font-size:11px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- ── GATE ── -->
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div class="gate-sup">Thinking Heads</div>
+    <div class="gate-title">Pipeline Comercial</div>
+    <div class="gate-sub">CRM · Seguimiento · Oportunidades</div>
+    <div class="gate-form">
+      <input class="gate-input" id="gate-pwd" type="password" placeholder="Contraseña" autocomplete="off">
+      <button class="gate-btn" onclick="checkGate()">Acceder</button>
+      <div class="gate-err" id="gate-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <!-- Header -->
+  <header class="app-hdr">
+    <div class="hdr-logo">Brand<span>&</span>Business</div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-pipeline">Pipeline Comercial</div>
+    <div class="hdr-right">
+      <button class="hdr-btn" onclick="toggleAlerts()">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alertas
+        <span class="alert-badge" id="alerts-badge" style="display:none">0</span>
+      </button>
+      <button class="hdr-btn" onclick="openSettings()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Config
+      </button>
+      <button class="hdr-btn" onclick="syncLeads()">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Sincronizar
+      </button>
+      <button class="hdr-btn primary" onclick="openMeeting()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva reunión
+      </button>
+    </div>
+  </header>
+
+  <!-- Stats bar -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-item"><span class="stat-label">Total leads</span><span class="stat-val" id="stat-total">0</span></div>
+    <div class="stat-item"><span class="stat-label">En negociación</span><span class="stat-val" id="stat-neg">0</span></div>
+    <div class="stat-item"><span class="stat-label">Ganados</span><span class="stat-val" id="stat-won">0</span></div>
+    <div class="stat-item"><span class="stat-label">Valor pipeline</span><span class="stat-val" id="stat-value">€0</span></div>
+    <div class="stat-item"><span class="stat-label">Alertas pendientes</span><span class="stat-val" id="stat-alerts">0</span></div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <button class="filter-btn active" data-cat="" onclick="setFilter(this,'')">Todos</button>
+    <div class="filter-sep"></div>
+    <button class="filter-btn" data-cat="Abrepuertas" onclick="setFilter(this,'Abrepuertas')">● Abrepuertas</button>
+    <button class="filter-btn" data-cat="Contactado" onclick="setFilter(this,'Contactado')">● Contactado</button>
+    <button class="filter-btn" data-cat="Partner" onclick="setFilter(this,'Partner')">● Partner</button>
+    <button class="filter-btn" data-cat="Prospecto Target" onclick="setFilter(this,'Prospecto Target')">● Prospecto Target</button>
+  </div>
+
+  <!-- Body -->
+  <div class="app-body">
+    <!-- Kanban -->
+    <div class="kanban-wrap" id="kanban"></div>
+
+    <!-- Alerts panel -->
+    <div class="alerts-panel hidden" id="alerts-panel">
+      <div class="alerts-hdr">
+        <span class="alerts-title">Alertas &amp; Tareas</span>
+        <button class="alerts-close" onclick="toggleAlerts()">×</button>
+      </div>
+      <div class="alerts-list" id="alerts-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: NUEVA REUNIÓN ── -->
+<div class="modal-overlay" id="modal-meeting">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Nueva reunión</div>
+        <div class="modal-sub">Escribe tus notas y la IA extraerá la información del lead</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-meeting')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group full" style="margin-bottom:14px">
+        <label class="form-label">Notas de la reunión</label>
+        <textarea class="form-textarea" id="meeting-notes" rows="7"
+          placeholder="Escribe libremente: empresa, contacto, de qué hablaréis, intereses, próximos pasos, fechas... La IA lo estructurará automáticamente."></textarea>
+      </div>
+      <button class="btn-full" id="btn-analyze" onclick="analyzeMeeting()" style="margin-bottom:16px">
+        Analizar con IA →
+      </button>
+
+      <!-- AI result -->
+      <div class="ai-result" id="ai-result">
+        <div class="ai-result-hdr">
+          <div class="ai-spinner" id="ai-spinner"></div>
+          <span class="ai-result-title">Análisis de la IA</span>
+          <span id="ai-score-display" style="margin-left:auto"></span>
+        </div>
+        <div class="ai-result-body" id="ai-result-body"></div>
+      </div>
+
+      <!-- Editable fields (appear after analysis) -->
+      <div id="edit-fields" style="display:none">
+        <div class="separator"></div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(175,169,236,.3);margin-bottom:14px">Revisa y edita antes de guardar</div>
+        <div class="meeting-grid">
+          <div class="form-group">
+            <label class="form-label">Empresa *</label>
+            <input class="form-input" id="f-empresa" placeholder="Nombre empresa">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contacto *</label>
+            <input class="form-input" id="f-contacto" placeholder="Nombre contacto">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cargo</label>
+            <input class="form-input" id="f-cargo" placeholder="Director de Marketing...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="f-email" type="email" placeholder="email@empresa.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input class="form-input" id="f-telefono" placeholder="+34 ...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor estimado (€)</label>
+            <input class="form-input" id="f-valor" type="number" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select class="form-select" id="f-categoria">
+              <option value="">Sin categoría</option>
+              <option value="Abrepuertas">Abrepuertas</option>
+              <option value="Contactado">Contactado</option>
+              <option value="Partner">Partner</option>
+              <option value="Prospecto Target">Prospecto Target</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Etapa del pipeline</label>
+            <select class="form-select" id="f-etapa">
+              <option value="prospeccion">Prospección</option>
+              <option value="contacto" selected>Contacto realizado</option>
+              <option value="propuesta">Propuesta enviada</option>
+              <option value="negociacion">En negociación</option>
+              <option value="ganado">Ganado ✓</option>
+              <option value="perdido">Perdido ✗</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Servicio de interés</label>
+            <input class="form-input" id="f-servicio" placeholder="Branding, campaña...">
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Próximos pasos</label>
+            <textarea class="form-textarea" id="f-pasos" rows="2" placeholder="Qué hay que hacer..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Próxima acción</label>
+            <input class="form-input" id="f-accion" placeholder="Llamar, enviar propuesta...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha acción</label>
+            <input class="form-input" id="f-fecha-accion" type="date" style="color-scheme:dark">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-meeting')">Cancelar</button>
+      <button class="btn-full" id="btn-save-lead" onclick="saveLead()" style="width:auto;padding:11px 28px;display:none">
+        Guardar en pipeline →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: DETALLE LEAD ── -->
+<div class="modal-overlay" id="modal-lead">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="lead-detail-title">—</div>
+        <div class="modal-sub" id="lead-detail-sub">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-right:8px">
+        <select class="stage-select" id="lead-stage-select" onchange="updateLeadStage(this.value)">
+          <option value="prospeccion">Prospección</option>
+          <option value="contacto">Contacto realizado</option>
+          <option value="propuesta">Propuesta enviada</option>
+          <option value="negociacion">En negociación</option>
+          <option value="ganado">Ganado ✓</option>
+          <option value="perdido">Perdido ✗</option>
+        </select>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-lead')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="lead-detail-grid">
+        <!-- Left: editable fields -->
+        <div>
+          <div class="detail-section">
+            <div class="detail-section-title">Información de contacto</div>
+            <div class="detail-fields">
+              <div class="detail-field full">
+                <div class="detail-field-label">Empresa</div>
+                <input class="detail-field-edit" id="d-empresa" placeholder="Nombre de la empresa">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Contacto</div>
+                <input class="detail-field-edit" id="d-contacto" placeholder="Nombre contacto">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Cargo</div>
+                <input class="detail-field-edit" id="d-cargo" placeholder="Cargo">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Email</div>
+                <input class="detail-field-edit" id="d-email" type="email" placeholder="email@empresa.com">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Teléfono</div>
+                <input class="detail-field-edit" id="d-telefono" placeholder="+34 ...">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Categoría</div>
+                <select class="detail-field-edit" id="d-categoria">
+                  <option value="">Sin categoría</option>
+                  <option value="Abrepuertas">Abrepuertas</option>
+                  <option value="Contactado">Contactado</option>
+                  <option value="Partner">Partner</option>
+                  <option value="Prospecto Target">Prospecto Target</option>
+                </select>
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Servicio de interés</div>
+                <input class="detail-field-edit" id="d-servicio" placeholder="Branding, campaña...">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Valor estimado (€)</div>
+                <input class="detail-field-edit" id="d-valor" type="number" placeholder="0" min="0">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Score (1-10)</div>
+                <input class="detail-field-edit" id="d-score" type="number" min="1" max="10" placeholder="5">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Próxima acción</div>
+                <input class="detail-field-edit" id="d-accion" placeholder="Llamar, enviar propuesta...">
+              </div>
+              <div class="detail-field">
+                <div class="detail-field-label">Fecha acción</div>
+                <input class="detail-field-edit" id="d-fecha-accion" type="date" style="color-scheme:dark">
+              </div>
+            </div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-section-title">Resumen</div>
+            <textarea class="detail-field-edit" id="d-resumen" rows="3" placeholder="Resumen ejecutivo..." style="resize:vertical;line-height:1.6;padding:8px 10px"></textarea>
+          </div>
+          <div class="detail-section">
+            <div class="detail-section-title">Próximos pasos</div>
+            <textarea class="detail-field-edit" id="d-pasos" rows="3" placeholder="Qué hay que hacer..." style="resize:vertical;line-height:1.6;padding:8px 10px"></textarea>
+          </div>
+          <div class="detail-section">
+            <div class="detail-section-title">Notas de reunión</div>
+            <textarea class="detail-field-edit" id="d-notas" rows="4" placeholder="Notas libres..." style="resize:vertical;line-height:1.6;padding:8px 10px"></textarea>
+          </div>
+        </div>
+        <!-- Right: alerts -->
+        <div>
+          <div class="detail-section">
+            <div class="detail-section-title">Alertas y tareas</div>
+            <div class="alert-add-form">
+              <div style="grid-column:1/-1">
+                <input class="form-input" id="new-alert-text" placeholder="Descripción de la tarea..." style="width:100%">
+              </div>
+              <input class="alert-add-date" id="new-alert-date" type="date" style="color-scheme:dark">
+              <select class="form-select" id="new-alert-type" style="padding:7px 10px;font-size:11px">
+                <option value="llamada">📞 Llamada</option>
+                <option value="email">✉️ Email</option>
+                <option value="reunion">🤝 Reunión</option>
+                <option value="propuesta">📄 Propuesta</option>
+                <option value="seguimiento">🔔 Seguimiento</option>
+              </select>
+              <button class="btn-sm primary" onclick="addAlert()" style="grid-column:3;white-space:nowrap">+ Añadir</button>
+            </div>
+            <div id="lead-alerts-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="addNewMeetingForLead()" style="padding:9px 16px">+ Nueva reunión</button>
+      <button class="btn-sm danger" onclick="deleteLead()" style="padding:9px 16px">Eliminar lead</button>
+      <div style="flex:1"></div>
+      <button class="btn-full" onclick="saveLeadChanges()" style="width:auto;padding:11px 28px">Guardar cambios →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: SETTINGS ── -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Configuración</div>
+        <div class="modal-sub">Conecta con n8n y Google Sheets</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-settings')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group">
+          <label class="form-label">URL base de n8n</label>
+          <input class="form-input" id="cfg-n8n" placeholder="https://tu-n8n.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook — Analizar reunión</label>
+          <input class="form-input" id="cfg-wh-analyze" placeholder="/webhook/pipeline-analiza">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook — Obtener leads</label>
+          <input class="form-input" id="cfg-wh-get" placeholder="/webhook/pipeline-leads">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook — Guardar lead</label>
+          <input class="form-input" id="cfg-wh-save" placeholder="/webhook/pipeline-guardar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook — Actualizar lead</label>
+          <input class="form-input" id="cfg-wh-update" placeholder="/webhook/pipeline-actualizar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Webhook — Eliminar lead</label>
+          <input class="form-input" id="cfg-wh-delete" placeholder="/webhook/pipeline-eliminar">
+        </div>
+        <div class="separator"></div>
+        <div style="font-size:11px;font-weight:300;color:rgba(175,169,236,.4);line-height:1.7">
+          Los webhooks de n8n deben estar configurados para recibir/enviar JSON.<br>
+          Los datos se guardan localmente en el navegador también como caché.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('modal-settings')">Cancelar</button>
+      <button class="btn-full" onclick="saveSettings()" style="width:auto;padding:11px 28px">Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+const PASS = "pipeline2026";
+const STAGES = [
+  { id:"prospeccion",  label:"Prospección",       color:"#6B7280" },
+  { id:"contacto",     label:"Contacto realizado", color:"#8B5CF6" },
+  { id:"propuesta",    label:"Propuesta enviada",  color:"#3B82F6" },
+  { id:"negociacion",  label:"En negociación",     color:"#F59E0B" },
+  { id:"ganado",       label:"Ganado ✓",           color:"#10B981" },
+  { id:"perdido",      label:"Perdido ✗",          color:"#EF4444" },
+];
+
+// n8n webhook URLs (pre-configured — editable in Config si hace falta)
+let CFG = {
+  n8n:       "https://n8n-1hyb.onrender.com",
+  whAnalyze: "/webhook/pipeline-analiza",
+  whGet:     "/webhook/pipeline-leads",
+  whSave:    "/webhook/pipeline-guardar",
+  whUpdate:  "/webhook/pipeline-actualizar",
+  whDelete:  "/webhook/pipeline-eliminar",
+};
+
+function webhook(key) {
+  // Allow localStorage override
+  try {
+    const saved = JSON.parse(localStorage.getItem("pipeline-cfg") || "{}");
+    const base = (saved.n8n || CFG.n8n).replace(/\/$/, "");
+    const path = saved[key] || CFG[key];
+    return base + path;
+  } catch(e) {
+    return CFG.n8n + CFG[key];
+  }
+}
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let leads = [];
+let currentLeadId = null;
+let aiExtracted = null;
+let activeFilter = "";
+
+const CATEGORIAS = {
+  "Abrepuertas":     { cls:"cat-abrepuertas", label:"Abrepuertas" },
+  "Partner":         { cls:"cat-partner",     label:"Partner" },
+  "Prospecto Target":{ cls:"cat-prospecto",   label:"Prospecto Target" },
+  "Contactado":      { cls:"cat-contactado",  label:"Contactado" },
+};
+
+function setFilter(btn, cat) {
+  activeFilter = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderKanban();
+}
+
+// ═══════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════
+function checkGate() {
+  const v = document.getElementById("gate-pwd").value;
+  if (v === PASS) {
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    loadConfig();
+    loadLeads();
+  } else {
+    const err = document.getElementById("gate-err");
+    err.textContent = "Contraseña incorrecta";
+    setTimeout(() => err.textContent = "", 2000);
+  }
+}
+document.getElementById("gate-pwd").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkGate();
+});
+
+// ═══════════════════════════════════════
+// CONFIG PERSISTENCE
+// ═══════════════════════════════════════
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pipeline-cfg") || "{}");
+    if (Object.keys(saved).length) CFG = { ...CFG, ...saved };
+  } catch(e) {}
+  // Populate settings modal with current values
+  document.getElementById("cfg-n8n").value      = CFG.n8n;
+  document.getElementById("cfg-wh-analyze").value = CFG.whAnalyze;
+  document.getElementById("cfg-wh-get").value    = CFG.whGet;
+  document.getElementById("cfg-wh-save").value   = CFG.whSave;
+  document.getElementById("cfg-wh-update").value = CFG.whUpdate;
+  document.getElementById("cfg-wh-delete").value = CFG.whDelete;
+}
+
+function saveSettings() {
+  CFG.n8n = document.getElementById("cfg-n8n").value.trim();
+  CFG.whAnalyze = document.getElementById("cfg-wh-analyze").value.trim();
+  CFG.whGet = document.getElementById("cfg-wh-get").value.trim();
+  CFG.whSave = document.getElementById("cfg-wh-save").value.trim();
+  CFG.whUpdate = document.getElementById("cfg-wh-update").value.trim();
+  CFG.whDelete = document.getElementById("cfg-wh-delete").value.trim();
+  try { localStorage.setItem("pipeline-cfg", JSON.stringify(CFG)); } catch(e) {}
+  closeModal("modal-settings");
+  toast("Configuración guardada");
+}
+
+function openSettings() {
+  loadConfig();
+  openModal("modal-settings");
+}
+
+// ═══════════════════════════════════════
+// DATA — LEADS
+// ═══════════════════════════════════════
+function genId() {
+  return "lead_" + Date.now() + "_" + Math.random().toString(36).slice(2,7);
+}
+
+// ═══════════════════════════════════════
+// SEED DATA (fallback when n8n no alcanzable desde file://)
+// ═══════════════════════════════════════
+const SEED_LEADS = [
+  {id:"lead_ab_01",empresa:"Caixabank Consumer Finance / AmEx",contacto:"Alfredo García Valdés",cargo:"Consejero / Inversor VC",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical Thinking Heads",resumen:"Ex American Express. Consejero Caixabank Consumer Finance. Consultor e inversor VC.",pasos:"Conseguir mínimo 3 introducciones de calidad",accion:"Cerrar café introductorio",fechaAccion:"",score:6,notas:"Ex American Express / Consejero Caixabank Consumer Finance / Consultor e inversor VC / Madblue.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_02",empresa:"A&G Banca Privada",contacto:"Alberto Rodriguez-Fraile",cargo:"Presidente / Consejero Gestamp",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical Thinking Heads",resumen:"Presidente A&G Banca Privada. Consejero Gestamp.",pasos:"Conseguir mínimo 3 introducciones",accion:"Cerrar café introductorio",fechaAccion:"",score:7,notas:"A&G Banca Privada (Presidente) / Consejero Gestamp.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_03",empresa:"GPF Capital",contacto:"Martín Rodriguez-Fraile / Lorenzo Martinez-Albornoz",cargo:"GPF Capital",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical + CENTAUR para participadas",resumen:"GPF Capital. Participadas: NOX Pádel, Rafa Nadal Academy, Grupo Lezama, Bravo, JHK T-Shirts, Palacios.",pasos:"Presentar CENTAUR para abrir participadas",accion:"Presentar CENTAUR a participadas",fechaAccion:"2026-06-04",score:8,notas:"GPF Capital. Hablado. NOX pádel, Rafa Nadal Academy, Grupo Lezama, Bravo, JHK T-Shirts, Palacios. NEXT PRESENTAR CENTAUR.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_04",empresa:"Caixabank Asset Management",contacto:"Álvaro Villanueva",cargo:"Director de Alternativo",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Director de Alternativo en Caixabank Asset Management.",pasos:"Puerta al sector bancario/asset management",accion:"Cerrar café introductorio",fechaAccion:"",score:6,notas:"Caixabank Asset Management (Director de alternativo).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_05",empresa:"Openbank",contacto:"Álvaro Gutierrez de Cabiedes",cargo:"Head of Growth",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Vertical banca / seguros",resumen:"Head of Growth Openbank. Llamada realizada. Vuelve de baja semana del 9 junio.",pasos:"Ojo compliance bancario. Abrir puertas vertical banca/seguros.",accion:"Cerrar reunión semana del 9 de junio",fechaAccion:"2026-06-09",score:7,notas:"Openbank Head of Growth. Llamada teléfono. Semana del 9 vuelve de baja. NEXT CERRAR REUNIÓN SEMANA 9 JUNIO.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_06",empresa:"Onza (productora audiovisual)",contacto:"José María Irisarri",cargo:"Fundador",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Ex Globomedia y Vértice. Onza distribuidora y productora audiovisual.",pasos:"Presentar nuevo vertical. Explorar sinergias audiovisual.",accion:"Cerrar café introductorio",fechaAccion:"",score:5,notas:"Ex Globomedia y Vértice / Onza. Tiene su propia agencia. Puede cuadrar con otras áreas.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_07",empresa:"Samaipata",contacto:"José del Barrio",cargo:"Socio / Fundador",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Branding y comunicación fondo / participadas",resumen:"Samaipata VC. Buscando dinero Fondo III. Se les ayudó con A&G en Fondo I y II.",pasos:"Explorar entrada Fondo III. Servicios para participadas.",accion:"Cerrar reunión",fechaAccion:"",score:6,notas:"Samaipata (buscando dinero Fondo III). A&G entró en Fondo I y II. Pendiente Fondo III.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_08",empresa:"Consultoría / Ex Iberdrola",contacto:"Luís Gómez",cargo:"Ex Director Marketing Iberdrola / Consultor",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Ex Director Marketing Iberdrola. Consultor y profesor. Ligado al mundo de patrocinios deportivos.",pasos:"Presentar nuevo vertical. Explorar patrocinios deportivos.",accion:"Cerrar café introductorio",fechaAccion:"",score:5,notas:"Ex Iberdrola (Director Marketing) / Consultor y profesor. Patrocinios deportivos.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_09",empresa:"Proeduca / UNIR / Villanueva / Europa Press",contacto:"Miguel Arrufat",cargo:"Fundador / Presidente",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Propuesta muy diferencial y a medida",resumen:"Fundador Proeduca / UNIR. Villanueva y Europa Press. Solo entra con algo que le atraiga.",pasos:"Preparar propuesta muy específica antes de acercarse.",accion:"Preparar propuesta diferencial",fechaAccion:"",score:5,notas:"Proeduca, Unir (Fundador Presidente) / Universidad Villanueva / Europa Press. Tiene que ser con algo que le atraiga.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_10",empresa:"Jakala",contacto:"Luís Ferrandiz",cargo:"CEO Jakala / Ex McKinsey y KPMG",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Ex socio McKinsey y KPMG. Profesor IESE. CEO Jakala.",pasos:"Presentar nuevo vertical. Explorar sinergias con Jakala.",accion:"Cerrar café introductorio",fechaAccion:"",score:6,notas:"Ex socio McKinsey y KPMG / Profesor IESE / Jakala (CEO).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_11",empresa:"IESE Business School",contacto:"Luís Arias",cargo:"Director Institucional",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Director Institucional del IESE.",pasos:"Presentar nuevo vertical. Explorar acceso a red IESE.",accion:"Cerrar café introductorio",fechaAccion:"",score:5,notas:"IESE (Director Institucional).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_12",empresa:"TAIGA MISTRAL",contacto:"Alberto Orejana",cargo:"CFO",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Branding y comunicación sector energía / renovables",resumen:"CFO TAIGA MISTRAL. Energía/renovables. Presentado. Esperando credenciales. Habló de Miguel Alfageme (Youfirst).",pasos:"Enviar credenciales. Forzar presentación M. Alfageme. Chequear relación Andrés Cano.",accion:"Enviar credenciales + presentación M. Alfageme",fechaAccion:"2026-05-28",score:7,notas:"TAIGA MISTRAL (CFO). Energía/renovables. Presentado. Desayuno Lunes. Espera credenciales. Miguel Alfageme Youfirst. Andrés Cano. NEXT ENVIAR CREDENCIALES / FORZAR PRESENTACIÓN M.ALFAGEME.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_13",empresa:"CBRE Sparkmakers",contacto:"Alfonso Galobart",cargo:"Fundador",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Real estate marketing / pool talento / producción digital",resumen:"Ex CBRE. Fundador Sparkmakers. Agencia marketing para real estate. Presentado. Interés en capacidad internacional, lujo y pool talento.",pasos:"Enviar credenciales. Explorar colaboración y pool talento.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:7,notas:"Ex CBRE Sparkmakers. Real estate / Marketing. Presentado. Credenciales pendientes. Capacidad internacional, lujo, pool talento. Colaboración donde no entren por competencia. NEXT ENVIAR CREDENCIALES.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_14",empresa:"EBNSISTEMA FINANCE",contacto:"Bosco Martinez-Echevarría",cargo:"Director General",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Marketing y branding — múltiples puertas",resumen:"DG EBNSISTEMA. Presentado. Puede abrir: Rastreator, La Liga, IEB, South Summit, Uniteco, Sponsor, AMC, Secuoya, Carrefour.",pasos:"Enviar credenciales. Trabajar su red de contactos.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:8,notas:"EBNSISTEMA FINANCE (DG). Presentado. Abre: Rastreator, La Liga, IEB, South Summit, Uniteco, Sponsor, AMC, Secuoya, Reformismo 21, Carrefour. NEXT ENVIAR CREDENCIALES.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_15",empresa:"Bain Group",contacto:"Chete Gómez",cargo:"Directivo",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Bain Group. Presentado. Gran red: Globant, Quum, JBL, CBRE, Travel Live, Real Madrid, Legalitas, Publicis, Interbrand, Viajes El Corte Inglés, LinkedIn, Youtube.",pasos:"Aprovechar red para grandes cuentas.",accion:"Definir introducciones prioritarias",fechaAccion:"",score:8,notas:"Bain Group. Red: Alvaro Mora (Globant), Juan Mora (Quum), Javier Cavo (JBL), Jaime Pesquera (CBRE), Edu Suarez (Travel Live), Nacho Miranda (Real Madrid), Juan Pardo (Legalitas), Gonzalo Brujoo (Interbrand), Enrique Flores (Viajes ECI), Javier Mendizábal (LinkedIn), Harry Walker (Youtube).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_ab_16",empresa:"Nueva Consultora Inmobiliaria",contacto:"Jaime Pesquera",cargo:"Directivo",email:"",telefono:"",origen:"Abrepuertas",etapa:"contacto",valor:0,servicio:"Credenciales y oportunidades inmobiliarias",resumen:"Entra en nueva consultora inmobiliaria. Reunión primera semana junio.",pasos:"Presentar credenciales. Ver oportunidades y otras puertas.",accion:"Cerrar reunión semana 1 junio",fechaAccion:"2026-06-01",score:6,notas:"Entra en nueva consultora inmobiliaria. Llamada teléfono. Primera semana junio reunión. NEXT CERRAR REUNIÓN SEMANA 1 JUNIO.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_01",empresa:"A&G Banca Privada",contacto:"Inversores MR-F y LMA",cargo:"Inversores",email:"",telefono:"",origen:"Contactado",etapa:"propuesta",valor:0,servicio:"Agencia 360",resumen:"Hablado con MR-F y LMA para forzar entrada como agencia 360. Ojo compliance.",pasos:"Enviar credenciales. Forzar reunión. Gestionar compliance.",accion:"Enviar credenciales y cerrar reunión",fechaAccion:"2026-05-28",score:7,notas:"Hablado con MR-F y LMA para agencia 360. Ojo compliance bancario. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_02",empresa:"Abante",contacto:"Santi Satrusteguí",cargo:"Fundador / CEO",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Presentación nuevo vertical",resumen:"Hablar con Santi Satrusteguí para forzar reunión.",pasos:"Forzar reunión.",accion:"Contactar y forzar reunión con Santi Satrusteguí",fechaAccion:"",score:6,notas:"Abante. Hablar con Santi Satrusteguí para forzar reunión.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_03",empresa:"Félix Solís",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Proyecto marca secundaria",resumen:"Dos reuniones. Esperando proyecto de marca secundaria. Actualizar con incorporación TH.",pasos:"Actualizar conversación con nueva propuesta de valor TH.",accion:"Actualizar conversación",fechaAccion:"",score:5,notas:"Felix Solís. Dos sentadas. Esperamos proyecto de marca secundaria. Actualizar con incorporación Thinking Heads.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_04",empresa:"Fundación Nemesio Díez",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Proyecto Ampara + apertura nuevos proyectos",resumen:"Proyecto pendiente con Asociación Ampara. Hablarles de incorporación TH.",pasos:"Hablar de TH. Activar proyecto Ampara.",accion:"Cerrar reunión",fechaAccion:"",score:5,notas:"Fundación Nemesio Díez. Proyecto Asociación Ampara. Incorporación a Thinking Heads. NEXT CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_05",empresa:"Bebidas Latinas — La Tóxica",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"propuesta",valor:0,servicio:"Posicionamiento de Marca — Lanzamiento",resumen:"Retrasado por la guerra. Producción en Turquía. Propuesta de posicionamiento enviada. Parado.",pasos:"Reactivar cuando retome el lanzamiento.",accion:"Seguimiento del lanzamiento",fechaAccion:"",score:4,notas:"Bebidas latinas. Lanzamiento La Tóxica. Retrasó por la guerra. Producción Turquía. Propuesta posicionamiento enviada a principios de año. Parado.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_06",empresa:"Admara Capital",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"propuesta",valor:0,servicio:"Arquitectura de Marca",resumen:"Propuesta arquitectura de marca. Actualizar con TH. Reunión primera semana junio.",pasos:"Actualizar propuesta con TH. Cerrar reunión.",accion:"Cerrar reunión primera semana junio",fechaAccion:"2026-06-01",score:7,notas:"Admara Capital. Propuesta arquitectura de Marca. Actualizar con TH. Reunión primera semana Junio. NEXT CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_07",empresa:"Almagro Capital / Lift Asset Management",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"prospeccion",valor:0,servicio:"Broker / captación clientes — respuesta directa",resumen:"A la espera de decisión estratégica. Pensaban en lanzar broker propio.",pasos:"Volver a contactar.",accion:"Volver a contactar",fechaAccion:"",score:4,notas:"Almagro Capital / Lift asset management. Decisión estratégica pendiente. Posible broker propio. NEXT VOLVER A CONTACTAR.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_08",empresa:"Dunas Capital (Real Estate)",contacto:"",cargo:"",email:"",telefono:"",origen:"Contactado",etapa:"prospeccion",valor:0,servicio:"Rebranding + agencia promociones naves",resumen:"Tienen pendiente un Rebranding y necesitaban agencia para promociones de naves.",pasos:"Volver a contactar para retomar Rebranding.",accion:"Volver a contactar",fechaAccion:"",score:5,notas:"Dunas Capital (real estate). Rebranding pendiente y agencia para promociones naves. NEXT VOLVER A CONTACTAR.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_09",empresa:"Banco Sabadell",contacto:"Ramón Sanchez-Mendez",cargo:"Director Comunicación Digital y Proyectos",email:"",telefono:"",origen:"Contactado",etapa:"prospeccion",valor:0,servicio:"Comunicación digital — vertical banca",resumen:"Director Comunicación Digital y Proyectos Sabadell.",pasos:"Contactar directamente.",accion:"Contactar a Ramón Sanchez-Mendez",fechaAccion:"",score:5,notas:"Sabadell. Ramón Sanchez-Mendez. Director comunicación digital y proyectos. CONTACTAR.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_10",empresa:"Kereon Capital Riesgo",contacto:"Joaquín Sanz Berriotergotua",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding fondo capital riesgo",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:5,notas:"Kereon Capital Riesgo. Derivado por Julián. Espera Mail. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_11",empresa:"Red Bull / Stargaze Ventures",contacto:"Jaime Cacharron",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / comunicación / growth",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:6,notas:"Red Bull / Stargaze Ventures. Derivado por Julián. Espera mail. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_12",empresa:"Vinigalicia",contacto:"Juan Luís Méndez",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding y marketing sector vitivinícola",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:5,notas:"Vinigalicia. Derivado por Julián. Espera mail. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_13",empresa:"Entrecanales Domecq",contacto:"Ignacio de Saralegui",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / comunicación corporativa",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:5,notas:"Entrecanales Domecq. Derivado por Julián. Espera mail. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_14",empresa:"Gesvalt",contacto:"Ignacio C.",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / comunicación",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:5,notas:"Gesvalt. Derivado por Julián. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_15",empresa:"Lavantia Nature",contacto:"Miguel Cuenca",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / marketing sostenibilidad",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:5,notas:"Lavantia Nature. Derivado por Julián. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_16",empresa:"Fundación Real Madrid",contacto:"Julio Gonzalez Ronco",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Comunicación / RSC / fundaciones",resumen:"Derivado por Julián. Espera mail credenciales.",pasos:"Enviar credenciales y cerrar reunión.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:6,notas:"Fundación Real Madrid. Derivado por Julián. Espera mail. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_17",empresa:"Toñigrut",contacto:"Juan Antonio Martinez",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / marketing alimentación",resumen:"Derivado por Julián. Ya hablamos. No parece que necesiten ahora — tienen agencia pequeña.",pasos:"Enviar credenciales. Mantener en radar.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:3,notas:"Toñigrut. Derivado por Julián. Ya hablamos. No necesitan. Tienen agencia pequeña. NEXT ENVIAR CREDENCIALES.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_18",empresa:"Gonvarri Industries",contacto:"Juan Llovet",cargo:"Director de Comunicación",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Comunicación corporativa / industrial",resumen:"Derivado por Julián. Follow up para reunión.",pasos:"Enviar credenciales. Follow up reunión.",accion:"Enviar credenciales y follow up",fechaAccion:"2026-05-28",score:6,notas:"Gonvarri Industries. Juan Llovet. Director comunicación. Derivado por Julián. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_19",empresa:"Apollo / Laphitus",contacto:"Jacobo Bernar",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Branding / comunicación",resumen:"Derivado por Julián. Espera mail.",pasos:"Enviar mail de presentación.",accion:"Enviar mail de presentación",fechaAccion:"2026-05-28",score:5,notas:"Apollo / Laphitus. Jacobo Bernar. Derivado por Julián. Espera mail.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_co_20",empresa:"CA Sports Marketing",contacto:"Cinto Ajram",cargo:"Directivo",email:"",telefono:"",origen:"Contactado",etapa:"contacto",valor:0,servicio:"Marketing deportivo / patrocinios",resumen:"Derivado por Julián. Hablamos por teléfono. Muy buena sintonía.",pasos:"Enviar credenciales y cerrar reunión. Priorizar.",accion:"Enviar credenciales",fechaAccion:"2026-05-28",score:7,notas:"CA Sports Marketing. Cinto Ajram. Derivado por Julián. Muy buena sintonía. NEXT ENVIAR CREDENCIALES CERRAR REUNIÓN.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_01",empresa:"Rastreator",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Marketing digital / growth / comparadores",resumen:"Forzar intro vía Bosco Martinez-Echevarría (EBNSISTEMA FINANCE).",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:6,notas:"Rastreator. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_02",empresa:"La Liga",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Branding / comunicación / marketing deportivo",resumen:"Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:7,notas:"La Liga. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_03",empresa:"IEB",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Comunicación / marketing educación financiera",resumen:"Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:5,notas:"IEB. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_04",empresa:"Uniteco",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Branding / comunicación / seguros",resumen:"Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:5,notas:"Uniteco. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_05",empresa:"Sponso (marketplace de sponsors)",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Branding / marketing plataforma patrocinios",resumen:"Nuevo marketplace de Sponsors. Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:6,notas:"Sponso (nuevo marketplace Sponsors). Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_06",empresa:"AMC",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Branding / comunicación / entretenimiento",resumen:"Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:5,notas:"AMC. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_07",empresa:"South Summit",contacto:"",cargo:"",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Comunicación / eventos / startup ecosystem",resumen:"Forzar intro vía Bosco MEC.",pasos:"Forzar intro a través de Bosco MEC.",accion:"Pedir intro a Bosco MEC",fechaAccion:"",score:6,notas:"South Summit. Forzar intro Bosco MEC.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_08",empresa:"Grupo Travel Live",contacto:"Edu Suarez",cargo:"Directivo",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Marketing / comunicación turismo y eventos",resumen:"Contacto Edu Suarez. Vía Chete Gómez (Bain Group).",pasos:"Llamar directamente a Edu Suarez.",accion:"Llamar a Edu Suarez",fechaAccion:"",score:5,notas:"Grupo Travel Live. Llamar Edu Suarez (vía Chete Gómez).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_09",empresa:"Legalitas",contacto:"Juan Pardo",cargo:"Directivo",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Marketing digital / branding servicios legales",resumen:"Contacto Juan Pardo. Vía Chete Gómez (Bain Group).",pasos:"Llamar directamente a Juan Pardo.",accion:"Llamar a Juan Pardo",fechaAccion:"",score:5,notas:"Legalitas. Llamar Juan Pardo (vía Chete Gómez).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_10",empresa:"Viajes El Corte Inglés",contacto:"Quique Flores",cargo:"Directivo Marketing",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Marketing turismo / comunicación gran marca retail",resumen:"Contacto Quique Flores. Cena el próximo viernes. Vía Chete Gómez.",pasos:"Aprovechar cena del viernes. Buscar reunión formal.",accion:"Hablar en la cena del viernes",fechaAccion:"2026-06-05",score:6,notas:"Viajes El Corte Inglés. Quique Flores. Le veo el viernes en una cena. Contacto Chete Gómez.",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]},
+  {id:"lead_pt_11",empresa:"Real Madrid",contacto:"Nacho Miranda",cargo:"Directivo",email:"",telefono:"",origen:"Prospecto Target",etapa:"prospeccion",valor:0,servicio:"Marketing / comunicación / patrocinios",resumen:"Contacto Nacho Miranda. Vía Chete Gómez (Bain Group).",pasos:"Llamar directamente a Nacho Miranda.",accion:"Llamar a Nacho Miranda",fechaAccion:"",score:7,notas:"Real Madrid. Llamar Nacho Miranda (vía Chete Gómez).",asignado:"",creado:"2026-05-28",actualizado:"2026-05-28",alertas:[]}
+];
+
+function saveLeadsLocal() {
+  try { localStorage.setItem("pipeline-leads", JSON.stringify(leads)); } catch(e) {}
+}
+
+function loadLeads() {
+  try {
+    const cached = JSON.parse(localStorage.getItem("pipeline-leads") || "[]");
+    // Use seed data if localStorage is empty or only has test leads (< 10)
+    if (cached.length < 10) {
+      leads = SEED_LEADS;
+      saveLeadsLocal();
+    } else {
+      leads = cached;
+    }
+  } catch(e) {
+    leads = SEED_LEADS;
+  }
+  renderAll();
+  // Try to sync from n8n in background (works when served via HTTP)
+  if (CFG.n8n) syncLeads();
+}
+
+async function syncLeads() {
+  if (!CFG.n8n) { toast("Configura la URL de n8n primero"); openSettings(); return; }
+  try {
+    const res = await fetch(webhook("whGet"), { method: "GET", headers: { "Content-Type": "application/json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    // n8n should return an array of lead objects
+    const remote = Array.isArray(data) ? data : (data.leads || []);
+    leads = remote.map(normalizeLeadFromSheets);
+    saveLeadsLocal();
+    renderAll();
+    toast("Sincronizado con Google Sheets ✓");
+  } catch(e) {
+    console.error("Sync error:", e);
+    toast("Error al sincronizar. Usando datos locales.");
+  }
+}
+
+// Normalize a row from Google Sheets (handles different key formats)
+function normalizeLeadFromSheets(row) {
+  return {
+    id:         row.id        || row.ID        || genId(),
+    empresa:    row.empresa   || row.Empresa   || "",
+    contacto:   row.contacto  || row.Contacto  || "",
+    cargo:      row.cargo     || row.Cargo     || "",
+    email:      row.email     || row.Email     || "",
+    telefono:   row.telefono  || row.Teléfono  || row.Telefono || "",
+    origen:     row.origen    || row.Origen    || "",
+    etapa:      row.etapa     || row.Etapa     || "prospeccion",
+    valor:      parseFloat(row.valor || row.Valor || 0) || 0,
+    servicio:   row.servicio  || row.Servicio  || "",
+    resumen:    row.resumen   || row.Resumen   || "",
+    pasos:      row.pasos     || row["Próximos pasos"] || "",
+    accion:     row.accion    || row.Acción    || row.Accion   || "",
+    fechaAccion:row.fechaAccion || row["Fecha acción"] || row["Fecha Accion"] || "",
+    score:      parseInt(row.score || row.Score || 5) || 5,
+    notas:      row.notas     || row.Notas     || "",
+    asignado:   row.asignado  || row.Asignado  || "",
+    creado:     row.creado    || row.Creado    || new Date().toISOString().slice(0,10),
+    actualizado:row.actualizado|| row.Actualizado || new Date().toISOString().slice(0,10),
+    alertas:    parseAlertas(row.alertas || row.Alertas || "[]"),
+  };
+}
+
+function parseAlertas(val) {
+  if (Array.isArray(val)) return val;
+  try { return JSON.parse(val || "[]"); } catch(e) { return []; }
+}
+
+// ═══════════════════════════════════════
+// AI ANALYSIS
+// ═══════════════════════════════════════
+async function analyzeMeeting() {
+  const notes = document.getElementById("meeting-notes").value.trim();
+  if (!notes) { toast("Escribe las notas de la reunión primero"); return; }
+  if (!CFG.n8n) { toast("Configura la URL de n8n primero"); openSettings(); return; }
+
+  const btn = document.getElementById("btn-analyze");
+  btn.disabled = true;
+  btn.textContent = "Analizando...";
+
+  const resultBox = document.getElementById("ai-result");
+  const spinner = document.getElementById("ai-spinner");
+  resultBox.classList.add("show");
+  spinner.classList.add("show");
+  document.getElementById("ai-result-body").innerHTML = "";
+  document.getElementById("edit-fields").style.display = "none";
+  document.getElementById("btn-save-lead").style.display = "none";
+
+  try {
+    const res = await fetch(webhook("whAnalyze"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notes, timestamp: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    aiExtracted = data.result || data;
+    renderAiResult(aiExtracted);
+    populateEditFields(aiExtracted);
+  } catch(e) {
+    console.error("Analysis error:", e);
+    document.getElementById("ai-result-body").innerHTML =
+      `<div class="ai-field full"><div class="ai-field-val" style="color:#EF4444">Error al conectar con n8n. Revisa la configuración y que el workflow esté activo.</div></div>`;
+    // Allow manual fill anyway
+    populateEditFields({});
+  } finally {
+    spinner.classList.remove("show");
+    btn.disabled = false;
+    btn.textContent = "Re-analizar →";
+    document.getElementById("edit-fields").style.display = "block";
+    document.getElementById("btn-save-lead").style.display = "block";
+  }
+}
+
+function renderAiResult(d) {
+  const score = d.score || 5;
+  const scoreColor = score >= 7 ? "#10B981" : score >= 4 ? "#F59E0B" : "#EF4444";
+  document.getElementById("ai-score-display").innerHTML =
+    `<div class="ai-score-badge" style="color:${scoreColor};border-color:${scoreColor}40;background:${scoreColor}15">${score}</div>`;
+
+  const fields = [
+    ["Empresa", d.empresa],
+    ["Contacto", d.contacto],
+    ["Cargo", d.cargo],
+    ["Email", d.email],
+    ["Teléfono", d.telefono],
+    ["Servicio de interés", d.servicio],
+    ["Valor estimado", d.valor ? "€" + Number(d.valor).toLocaleString("es-ES") : ""],
+    ["Etapa sugerida", d.etapa ? STAGES.find(s=>s.id===d.etapa)?.label || d.etapa : ""],
+    ["Próxima acción", d.accion],
+    ["Fecha acción", d.fechaAccion],
+    ["Resumen", d.resumen, true],
+    ["Próximos pasos", d.pasos, true],
+  ];
+
+  document.getElementById("ai-result-body").innerHTML = fields
+    .filter(([,v]) => v)
+    .map(([l,v,full]) =>
+      `<div class="ai-field${full?" full":""}">
+        <div class="ai-field-label">${l}</div>
+        <div class="ai-field-val">${v}</div>
+      </div>`
+    ).join("");
+}
+
+function populateEditFields(d) {
+  const set = (id, val) => { if (val) document.getElementById(id).value = val; };
+  set("f-empresa",      d.empresa);
+  set("f-contacto",     d.contacto);
+  set("f-cargo",        d.cargo);
+  set("f-email",        d.email);
+  set("f-telefono",     d.telefono);
+  set("f-valor",        d.valor);
+  set("f-servicio",     d.servicio);
+  set("f-pasos",        d.pasos);
+  set("f-accion",       d.accion);
+  set("f-fecha-accion", d.fechaAccion);
+  if (d.etapa) document.getElementById("f-etapa").value = d.etapa;
+}
+
+// ═══════════════════════════════════════
+// SAVE LEAD
+// ═══════════════════════════════════════
+async function saveLead() {
+  const empresa = document.getElementById("f-empresa").value.trim();
+  if (!empresa) { toast("El nombre de la empresa es obligatorio"); return; }
+
+  const lead = {
+    id:          genId(),
+    empresa,
+    contacto:    document.getElementById("f-contacto").value.trim(),
+    cargo:       document.getElementById("f-cargo").value.trim(),
+    email:       document.getElementById("f-email").value.trim(),
+    telefono:    document.getElementById("f-telefono").value.trim(),
+    origen:      document.getElementById("f-categoria").value || "Reunión",
+    etapa:       document.getElementById("f-etapa").value,
+    valor:       parseFloat(document.getElementById("f-valor").value) || 0,
+    servicio:    document.getElementById("f-servicio").value.trim(),
+    resumen:     aiExtracted?.resumen || "",
+    pasos:       document.getElementById("f-pasos").value.trim(),
+    accion:      document.getElementById("f-accion").value.trim(),
+    fechaAccion: document.getElementById("f-fecha-accion").value,
+    score:       aiExtracted?.score || 5,
+    notas:       document.getElementById("meeting-notes").value.trim(),
+    asignado:    "",
+    creado:      new Date().toISOString().slice(0,10),
+    actualizado: new Date().toISOString().slice(0,10),
+    alertas:     [],
+  };
+
+  // Add action alert if date specified
+  if (lead.accion && lead.fechaAccion) {
+    lead.alertas.push({
+      id: genId(),
+      tipo: "seguimiento",
+      descripcion: lead.accion,
+      fecha: lead.fechaAccion,
+      completada: false,
+    });
+  }
+
+  leads.push(lead);
+  saveLeadsLocal();
+  renderAll();
+  closeModal("modal-meeting");
+  resetMeetingModal();
+  toast("Lead guardado ✓");
+
+  // Sync to n8n/Sheets in background
+  if (CFG.n8n) {
+    try {
+      await fetch(webhook("whSave"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(leadToSheetRow(lead))
+      });
+    } catch(e) { console.error("Save remote error:", e); }
+  }
+}
+
+function leadToSheetRow(l) {
+  return {
+    id:          l.id,
+    empresa:     l.empresa,
+    contacto:    l.contacto,
+    cargo:       l.cargo,
+    email:       l.email,
+    telefono:    l.telefono,
+    origen:      l.origen,
+    etapa:       l.etapa,
+    valor:       l.valor,
+    servicio:    l.servicio,
+    resumen:     l.resumen,
+    pasos:       l.pasos,
+    accion:      l.accion,
+    fechaAccion: l.fechaAccion,
+    score:       l.score,
+    notas:       l.notas,
+    asignado:    l.asignado,
+    creado:      l.creado,
+    actualizado: l.actualizado,
+    alertas:     JSON.stringify(l.alertas),
+  };
+}
+
+async function updateLeadRemote(lead) {
+  if (!CFG.n8n) return;
+  try {
+    await fetch(webhook("whUpdate"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(leadToSheetRow(lead))
+    });
+  } catch(e) { console.error("Update remote error:", e); }
+}
+
+async function deleteLeadRemote(id) {
+  if (!CFG.n8n) return;
+  try {
+    await fetch(webhook("whDelete"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+  } catch(e) { console.error("Delete remote error:", e); }
+}
+
+function resetMeetingModal() {
+  document.getElementById("meeting-notes").value = "";
+  document.getElementById("ai-result").classList.remove("show");
+  document.getElementById("edit-fields").style.display = "none";
+  document.getElementById("btn-save-lead").style.display = "none";
+  document.getElementById("btn-analyze").textContent = "Analizar con IA →";
+  document.getElementById("btn-analyze").disabled = false;
+  ["f-empresa","f-contacto","f-cargo","f-email","f-telefono","f-valor","f-servicio","f-pasos","f-accion","f-fecha-accion"]
+    .forEach(id => document.getElementById(id).value = "");
+  document.getElementById("f-etapa").value = "contacto";
+  document.getElementById("f-categoria").value = "";
+  aiExtracted = null;
+}
+
+// ═══════════════════════════════════════
+// LEAD DETAIL
+// ═══════════════════════════════════════
+function openLead(id) {
+  currentLeadId = id;
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+
+  document.getElementById("lead-detail-title").textContent = lead.empresa;
+  document.getElementById("lead-detail-sub").textContent = [lead.contacto, lead.cargo].filter(Boolean).join(" · ");
+  document.getElementById("lead-stage-select").value = lead.etapa || "prospeccion";
+
+  document.getElementById("d-empresa").value    = lead.empresa || "";
+  document.getElementById("d-contacto").value   = lead.contacto || "";
+  document.getElementById("d-cargo").value      = lead.cargo || "";
+  document.getElementById("d-email").value      = lead.email || "";
+  document.getElementById("d-telefono").value   = lead.telefono || "";
+  document.getElementById("d-servicio").value   = lead.servicio || "";
+  document.getElementById("d-valor").value      = lead.valor || "";
+  document.getElementById("d-score").value      = lead.score || 5;
+  document.getElementById("d-categoria").value  = lead.origen || "";
+  document.getElementById("d-accion").value     = lead.accion || "";
+  document.getElementById("d-fecha-accion").value = lead.fechaAccion || "";
+  document.getElementById("d-resumen").value    = lead.resumen || "";
+  document.getElementById("d-pasos").value      = lead.pasos || "";
+  document.getElementById("d-notas").value      = lead.notas || "";
+
+  renderLeadAlerts(lead);
+  openModal("modal-lead");
+}
+
+function saveLeadChanges() {
+  const lead = leads.find(l => l.id === currentLeadId);
+  if (!lead) return;
+
+  lead.empresa     = document.getElementById("d-empresa").value.trim() || lead.empresa;
+  lead.contacto    = document.getElementById("d-contacto").value.trim();
+  lead.cargo       = document.getElementById("d-cargo").value.trim();
+  lead.email       = document.getElementById("d-email").value.trim();
+  lead.telefono    = document.getElementById("d-telefono").value.trim();
+  lead.servicio    = document.getElementById("d-servicio").value.trim();
+  lead.valor       = parseFloat(document.getElementById("d-valor").value) || 0;
+  lead.score       = parseInt(document.getElementById("d-score").value) || 5;
+  lead.origen      = document.getElementById("d-categoria").value;
+  lead.accion      = document.getElementById("d-accion").value.trim();
+  lead.fechaAccion = document.getElementById("d-fecha-accion").value;
+  lead.resumen     = document.getElementById("d-resumen").value.trim();
+  lead.pasos       = document.getElementById("d-pasos").value.trim();
+  lead.notas       = document.getElementById("d-notas").value.trim();
+  lead.actualizado = new Date().toISOString().slice(0,10);
+
+  document.getElementById("lead-detail-title").textContent = lead.empresa;
+  document.getElementById("lead-detail-sub").textContent = [lead.contacto, lead.cargo].filter(Boolean).join(" · ");
+
+  saveLeadsLocal();
+  updateLeadRemote(lead);
+  renderAll();
+  toast("Lead actualizado ✓");
+}
+
+function renderLeadAlerts(lead) {
+  const today = new Date().toISOString().slice(0,10);
+  const sorted = [...(lead.alertas||[])].sort((a,b) => a.fecha > b.fecha ? 1 : -1);
+  document.getElementById("lead-alerts-list").innerHTML = sorted.length
+    ? sorted.map(a => {
+        const status = a.completada ? "done" : a.fecha < today ? "overdue" : a.fecha === today ? "today" : "upcoming";
+        const dateLabel = status === "overdue" ? "⚠ Vencida" : status === "today" ? "🔔 Hoy" : a.fecha;
+        return `
+          <div class="alert-list-item ${status}-item" id="alert-item-${a.id}">
+            <div class="alert-check ${a.completada?"checked":""}" onclick="toggleAlert('${lead.id}','${a.id}')"></div>
+            <div style="flex:1">
+              <div class="alert-list-action">${a.tipo ? typeEmoji(a.tipo) + " " : ""}${a.descripcion}</div>
+              <div class="alert-list-date ${status}">${dateLabel}</div>
+            </div>
+            <button class="alert-list-del" onclick="removeAlert('${lead.id}','${a.id}')">×</button>
+          </div>`;
+      }).join("")
+    : `<div style="font-size:11px;color:rgba(175,169,236,.25);padding:16px 0;text-align:center">Sin alertas aún</div>`;
+}
+
+function typeEmoji(tipo) {
+  const m = {llamada:"📞",email:"✉️",reunion:"🤝",propuesta:"📄",seguimiento:"🔔"};
+  return m[tipo] || "🔔";
+}
+
+function addAlert() {
+  const lead = leads.find(l => l.id === currentLeadId);
+  if (!lead) return;
+  const text = document.getElementById("new-alert-text").value.trim();
+  const date = document.getElementById("new-alert-date").value;
+  const tipo = document.getElementById("new-alert-type").value;
+  if (!text || !date) { toast("Escribe la tarea y la fecha"); return; }
+  lead.alertas = lead.alertas || [];
+  lead.alertas.push({ id: genId(), tipo, descripcion: text, fecha: date, completada: false });
+  lead.actualizado = new Date().toISOString().slice(0,10);
+  saveLeadsLocal();
+  updateLeadRemote(lead);
+  renderLeadAlerts(lead);
+  renderAll();
+  document.getElementById("new-alert-text").value = "";
+  document.getElementById("new-alert-date").value = "";
+  toast("Alerta añadida ✓");
+}
+
+function toggleAlert(leadId, alertId) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return;
+  const a = lead.alertas?.find(a => a.id === alertId);
+  if (!a) return;
+  a.completada = !a.completada;
+  lead.actualizado = new Date().toISOString().slice(0,10);
+  saveLeadsLocal();
+  updateLeadRemote(lead);
+  renderLeadAlerts(lead);
+  renderAll();
+}
+
+function removeAlert(leadId, alertId) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return;
+  lead.alertas = (lead.alertas||[]).filter(a => a.id !== alertId);
+  lead.actualizado = new Date().toISOString().slice(0,10);
+  saveLeadsLocal();
+  updateLeadRemote(lead);
+  renderLeadAlerts(lead);
+  renderAll();
+}
+
+function updateLeadStage(newStage) {
+  const lead = leads.find(l => l.id === currentLeadId);
+  if (!lead) return;
+  lead.etapa = newStage;
+  lead.actualizado = new Date().toISOString().slice(0,10);
+  saveLeadsLocal();
+  updateLeadRemote(lead);
+  renderAll();
+  toast("Etapa actualizada ✓");
+}
+
+function deleteLead() {
+  if (!confirm("¿Eliminar este lead? Esta acción no se puede deshacer.")) return;
+  const id = currentLeadId;
+  leads = leads.filter(l => l.id !== id);
+  saveLeadsLocal();
+  deleteLeadRemote(id);
+  renderAll();
+  closeModal("modal-lead");
+  toast("Lead eliminado");
+}
+
+function addNewMeetingForLead() {
+  closeModal("modal-lead");
+  openMeeting();
+  // Pre-fill company name if known
+  const lead = leads.find(l => l.id === currentLeadId);
+  if (lead) {
+    document.getElementById("meeting-notes").value = `Empresa: ${lead.empresa}\nContacto: ${lead.contacto}\n\n`;
+  }
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function renderAll() {
+  renderKanban();
+  renderAlertsPanel();
+  renderStats();
+  updateAlertsBadge();
+}
+
+function renderKanban() {
+  const kanban = document.getElementById("kanban");
+  const filtered = activeFilter ? leads.filter(l => l.origen === activeFilter) : leads;
+  kanban.innerHTML = STAGES.map(stage => {
+    const stageLeads = filtered.filter(l => (l.etapa||"prospeccion") === stage.id);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-hdr" style="background:${stage.color}18;border:1px solid ${stage.color}28">
+          <div class="kanban-col-dot" style="background:${stage.color}"></div>
+          <div class="kanban-col-name" style="color:${stage.color}">${stage.label}</div>
+          <div class="kanban-col-count">${stageLeads.length}</div>
+        </div>
+        <div class="kanban-cards" id="col-${stage.id}">
+          ${stageLeads.length
+            ? stageLeads.map(l => renderCard(l)).join("")
+            : `<div class="kanban-empty">Sin leads</div>`
+          }
+        </div>
+        <div class="kanban-add" onclick="openMeeting()">+ Añadir lead</div>
+      </div>`;
+  }).join("");
+}
+
+function renderCard(l) {
+  const today = new Date().toISOString().slice(0,10);
+  const scoreColor = scoreToColor(l.score);
+  let actionChip = "";
+  if (l.fechaAccion && l.accion) {
+    const status = l.fechaAccion < today ? "overdue" : l.fechaAccion === today ? "today" : "upcoming";
+    const label = status === "overdue" ? "Vencida" : status === "today" ? "Hoy" : l.fechaAccion;
+    actionChip = `<div class="lead-action-date ${status}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      ${label}
+    </div>`;
+  }
+  const pendingAlerts = (l.alertas||[]).filter(a => !a.completada && a.fecha <= today).length;
+  const alertBadge = pendingAlerts > 0
+    ? `<span class="alert-badge" style="position:absolute;top:10px;right:10px;font-size:8px;width:16px;height:16px">${pendingAlerts}</span>`
+    : "";
+
+  const cat = l.origen && CATEGORIAS[l.origen];
+  const catChip = cat ? `<div class="cat-chip ${cat.cls}">${cat.label}</div>` : "";
+
+  return `
+    <div class="lead-card" onclick="openLead('${l.id}')">
+      ${alertBadge}
+      ${catChip}
+      <div class="lead-card-top">
+        <div class="lead-card-company">${l.empresa||"—"}</div>
+        <div class="lead-score" style="color:${scoreColor};border-color:${scoreColor}50;background:${scoreColor}15">${l.score||"?"}</div>
+      </div>
+      ${l.contacto ? `<div class="lead-contact">${l.contacto}${l.cargo ? " · " + l.cargo : ""}</div>` : ""}
+      ${l.servicio ? `<div class="lead-service">${l.servicio}</div>` : ""}
+      <div class="lead-footer">
+        <div class="lead-value">${l.valor ? "€"+Number(l.valor).toLocaleString("es-ES") : ""}</div>
+        ${actionChip}
+      </div>
+    </div>`;
+}
+
+function scoreToColor(score) {
+  const s = parseInt(score) || 5;
+  if (s >= 7) return "#10B981";
+  if (s >= 4) return "#F59E0B";
+  return "#EF4444";
+}
+
+function renderStats() {
+  const today = new Date().toISOString().slice(0,10);
+  const total = leads.length;
+  const neg = leads.filter(l => l.etapa === "negociacion").length;
+  const won = leads.filter(l => l.etapa === "ganado").length;
+  const value = leads
+    .filter(l => l.etapa !== "perdido")
+    .reduce((s,l) => s + (l.valor||0), 0);
+  const alertCount = leads.reduce((n,l) =>
+    n + (l.alertas||[]).filter(a => !a.completada && a.fecha <= today).length, 0);
+
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-neg").textContent = neg;
+  document.getElementById("stat-won").textContent = won;
+  document.getElementById("stat-value").textContent = "€" + value.toLocaleString("es-ES");
+  document.getElementById("stat-alerts").textContent = alertCount;
+}
+
+function renderAlertsPanel() {
+  const today = new Date().toISOString().slice(0,10);
+  const allAlerts = [];
+  leads.forEach(l => {
+    (l.alertas||[]).forEach(a => {
+      if (!a.completada) allAlerts.push({ ...a, empresa: l.empresa, leadId: l.id });
+    });
+  });
+  allAlerts.sort((a,b) => a.fecha > b.fecha ? 1 : -1);
+
+  const list = document.getElementById("alerts-list");
+  if (!allAlerts.length) {
+    list.innerHTML = `<div class="alerts-empty">Sin alertas pendientes.<br>Añade tareas en cada lead.</div>`;
+    return;
+  }
+  list.innerHTML = allAlerts.map(a => {
+    const status = a.fecha < today ? "overdue" : a.fecha === today ? "today" : "upcoming";
+    const dateLabel = status === "overdue" ? "⚠ Vencida · " + a.fecha : status === "today" ? "🔔 Hoy" : a.fecha;
+    return `
+      <div class="alert-item ${status}" onclick="openLead('${a.leadId}')">
+        <div class="alert-company">${typeEmoji(a.tipo)} ${a.empresa}</div>
+        <div class="alert-action">${a.descripcion}</div>
+        <div class="alert-date ${status}">${dateLabel}</div>
+      </div>`;
+  }).join("");
+}
+
+function updateAlertsBadge() {
+  const today = new Date().toISOString().slice(0,10);
+  const count = leads.reduce((n,l) =>
+    n + (l.alertas||[]).filter(a => !a.completada && a.fecha <= today).length, 0);
+  const badge = document.getElementById("alerts-badge");
+  badge.textContent = count;
+  badge.style.display = count > 0 ? "flex" : "none";
+}
+
+// ═══════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  if (id === "modal-meeting") resetMeetingModal();
+}
+document.querySelectorAll(".modal-overlay").forEach(el => {
+  el.addEventListener("click", e => { if (e.target === el) closeModal(el.id); });
+});
+
+function openMeeting() {
+  openModal("modal-meeting");
+  setTimeout(() => document.getElementById("meeting-notes").focus(), 100);
+}
+
+function toggleAlerts() {
+  document.getElementById("alerts-panel").classList.toggle("hidden");
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    ["modal-lead","modal-meeting","modal-settings"].forEach(closeModal);
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === "n") {
+    e.preventDefault();
+    openMeeting();
+  }
+});
+</script>
+</body>
+</html>
